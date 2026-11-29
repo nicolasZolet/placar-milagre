@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05080c">
+<title>Placar Milagre · Sirene e placa</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800;900&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#05080c; --panel:#0d1218; --line:#1f2a35; --txt:#e8eef4; --mute:#8595a5;
+          --blue:#00B0F0; --green:#19E35A; --warn:#ffc23d; --bad:#ff5a5a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font-family: Barlow, system-ui, sans-serif; font-size: 16px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 90px; }
+  h1 { font-family: "Barlow Condensed", sans-serif; font-weight: 900; font-size: 34px; margin: 4px 0 2px; letter-spacing: .5px; }
+  h1 span { color: var(--blue); } h1 em { color: var(--green); font-style: normal; }
+  .sub { color: var(--mute); margin: 0 0 18px; }
+  .sub a { color: var(--blue); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-family: "Barlow Condensed", sans-serif; font-size: 22px; margin: 0 0 12px; font-weight: 800; letter-spacing: .5px; display: flex; align-items: center; gap: 10px; }
+  .card h2 .grow { flex: 1; }
+  label.lb { display: block; font-weight: 700; font-size: 14px; color: var(--mute); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 1px; }
+  input[type=time], input[type=number] { padding: 11px 10px; border-radius: 12px; border: 1px solid var(--line); background: #070b10; color: var(--txt); font-size: 17px; font-family: inherit; width: 100%; color-scheme: dark; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 10px 13px; border-radius: 12px; border: 1px solid var(--line); background: #070b10; color: var(--txt); font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .chip.on { background: var(--blue); border-color: var(--blue); color: #000; }
+  .chip small { font-weight: 700; opacity: .7; margin-left: 4px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > * { flex: 1; }
+  .row .fix { flex: 0 0 auto; }
+  .go { width: 100%; margin-top: 16px; padding: 16px; border-radius: 14px; border: 0; background: var(--green); color: #000; font-weight: 900; font-size: 22px; font-family: "Barlow Condensed", sans-serif; letter-spacing: 1px; cursor: pointer; }
+  .go:disabled { opacity: .5; }
+  .btn { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #070b10; color: var(--txt); font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .btn.pri { background: var(--blue); border-color: var(--blue); color: #000; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btns .btn { flex: 1; min-width: 130px; }
+  .small { font-size: 14px; color: var(--mute); }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; padding: 5px 11px; border-radius: 99px; background: #070b10; border: 1px solid var(--line); font-family: Barlow, sans-serif; letter-spacing: 0; }
+  .pill i { width: 9px; height: 9px; border-radius: 50%; background: var(--mute); display: block; }
+  .pill.ok i { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .pill.bad i { background: var(--bad); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; }
+  .kv span { color: var(--mute); }
+  .warn { background: #3d300b; color: var(--warn); border-radius: 12px; padding: 10px 12px; font-weight: 600; margin-top: 12px; }
+  .games { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .game { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #070b10; }
+  .game b { font-family: "Barlow Condensed", sans-serif; font-size: 22px; font-weight: 800; flex: 1; letter-spacing: .5px; }
+  .x { border: 1px solid var(--line); background: transparent; color: var(--mute); border-radius: 10px; padding: 7px 10px; cursor: pointer; font-family: inherit; font-weight: 700; }
+  .switch { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; }
+  .switch input { display: none; }
+  .switch .t { width: 52px; height: 30px; border-radius: 99px; background: #26323e; position: relative; transition: .15s; flex: 0 0 auto; }
+  .switch .t::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: .15s; }
+  .switch input:checked + .t { background: var(--green); }
+  .switch input:checked + .t::after { left: 25px; }
+  .pat { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .pat label { font-size: 12px; color: var(--mute); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; display: block; margin-bottom: 4px; }
+  .preview { margin-top: 12px; font-size: 15px; line-height: 1.5; }
+  .preview b { color: var(--txt); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 99px; margin-left: 4px; text-transform: uppercase; }
+  .tag.i { background: #0b3d1c; color: var(--green); } .tag.f { background: #2a1416; color: var(--bad); } .tag.fi { background: #3d300b; color: var(--warn); }
+  .err { color: var(--bad); font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--txt); color: #000; padding: 10px 18px; border-radius: 99px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 5; }
+  .toast.on { opacity: 1; }
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(5,8,12,.92); border-top: 1px solid var(--line); display: none; }
+  .savebar.on { display: block; }
+  .savebar .go { max-width: 608px; margin: 0 auto; display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span>Placar</span> <em>Milagre</em> · Sirene</h1>
+  <p class="sub">Horários da sirene e situação da placa dos botões. <a id="back" href="#">← Links de acesso</a></p>
+
+  <div id="denied" class="card" style="display:none"><p class="err">Endereço de administração inválido.</p></div>
+
+  <div id="app" style="display:none">
+
+    <div class="card">
+      <h2><span class="grow">Placa dos botões</span><span class="pill" id="pill"><i></i><span id="pilltxt">…</span></span></h2>
+      <div class="kv" id="kv"><span>Situação</span><b>carregando…</b></div>
+      <div class="warn" id="accWarn" style="display:none"></div>
+      <div class="btns">
+        <button class="btn" data-teste="ini">Testar sirene (início)</button>
+        <button class="btn" data-teste="fim">Testar (fim)</button>
+      </div>
+      <div class="btns">
+        <button class="btn" id="liberar">Gerar novo acesso da placa</button>
+        <button class="btn" id="reiniciar">Reiniciar placa</button>
+      </div>
+      <p class="small" id="testeInfo" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2><span class="grow">Sirene</span>
+        <label class="switch"><input type="checkbox" id="ativo"><span class="t"></span></label></h2>
+      <p class="small" style="margin:-4px 0 0" id="ativoTxt"></p>
+
+      <label class="lb">Dia</label>
+      <div class="chips" id="days"></div>
+
+      <div class="games" id="games"></div>
+
+      <label class="lb">Adicionar jogo</label>
+      <div class="row">
+        <input type="time" id="addIni" value="19:00">
+        <span class="fix small">até</span>
+        <input type="time" id="addFim" value="20:00">
+      </div>
+      <div class="btns"><button class="btn pri" id="add">Adicionar jogo</button></div>
+
+      <div class="btns">
+        <button class="btn" id="copiar">Copiar este dia para…</button>
+        <button class="btn" id="limpar">Limpar este dia</button>
+      </div>
+      <div id="copyBox" style="display:none;margin-top:10px">
+        <div class="chips" id="copyDays"></div>
+        <div class="btns"><button class="btn pri" id="copyGo">Copiar</button><button class="btn" id="copyCancel">Cancelar</button></div>
+      </div>
+
+      <div class="preview small" id="preview"></div>
+    </div>
+
+    <div class="card">
+      <h2>Montar grade rápida</h2>
+      <p class="small" style="margin:-4px 0 10px">Cria jogos seguidos no intervalo e substitui os horários dos dias marcados.</p>
+      <div class="row">
+        <div><label class="lb" style="margin-top:0">Das</label><input type="time" id="gIni" value="18:00"></div>
+        <div><label class="lb" style="margin-top:0">Às</label><input type="time" id="gFim" value="23:00"></div>
+        <div><label class="lb" style="margin-top:0">Jogo (min)</label><input type="number" id="gDur" value="60" min="10" max="240" step="5"></div>
+      </div>
+      <label class="lb">Dias</label>
+      <div class="chips" id="gDays"></div>
+      <div class="btns"><button class="btn pri" id="gGo">Montar grade</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Toque da sirene</h2>
+      <label class="lb" style="margin-top:0">Início do jogo</label>
+      <div class="pat">
+        <div><label>Toques</label><input type="number" id="iN" min="1" max="10" value="1"></div>
+        <div><label>Duração (s)</label><input type="number" id="iS" min="0.2" max="15" step="0.1" value="3"></div>
+        <div><label>Pausa (s)</label><input type="number" id="iP" min="0.2" max="10" step="0.1" value="1"></div>
+      </div>
+      <label class="lb">Fim do jogo</label>
+      <div class="pat">
+        <div><label>Toques</label><input type="number" id="fN" min="1" max="10" value="3"></div>
+        <div><label>Duração (s)</label><input type="number" id="fS" min="0.2" max="15" step="0.1" value="1"></div>
+        <div><label>Pausa (s)</label><input type="number" id="fP" min="0.2" max="10" step="0.1" value="0.7"></div>
+      </div>
+      <p class="small">Quando um jogo termina no mesmo horário em que o próximo começa, a sirene toca uma vez só (toque de fim).</p>
+      <label class="switch" style="margin-top:14px"><input type="checkbox" id="zerar"><span class="t"></span><span>Zerar o placar no início de cada jogo</span></label>
+    </div>
+
+  </div>
+</div>
+<div class="savebar" id="savebar"><button class="go" id="save">SALVAR HORÁRIOS</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DB = "https://postos-smart-default-rtdb.firebaseio.com";
+const PLACAR = (new URLSearchParams(location.search).get("p") || "milagre").replace(/[^A-Za-z0-9_-]/g, "") || "milagre";
+const PQ = PLACAR === "milagre" ? "" : "p=" + PLACAR;   // placar padrão mantém os links antigos iguais
+const KEY = location.hash.replace(/^#/, "").trim();
+
+if (PLACAR !== "milagre") {   // aviso visível: não é o placar instalado
+  document.title = "[" + PLACAR.toUpperCase() + "] " + document.title;
+  const tag = document.createElement("div");
+  tag.textContent = "PLACAR: " + PLACAR.toUpperCase();
+  tag.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99;background:#ffc23d;color:#000;font:800 12px system-ui,sans-serif;text-align:center;padding:2px;letter-spacing:2px;pointer-events:none";
+  document.body.appendChild(tag);
+}
+const BASE = DB + "/placares/" + PLACAR + "/adm_" + KEY;
+const $ = id => document.getElementById(id);
+const two = n => String(n).padStart(2, "0");
+const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const ORDEM = [1, 2, 3, 4, 5, 6, 0];                     // segunda primeiro
+const brtNow = () => new Date(Date.now() - 3 * 3600e3);  // Brasília (UTC-3 fixo); usar getUTC*
+const hm = m => two(Math.floor(m / 60) % 24) + ":" + two(m % 60);
+const toMin = s => { const [h, m] = String(s || "").split(":").map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+const api = (path, method = "GET", body) => fetch(BASE + path + ".json" + (method === "GET" ? "?_=" + Date.now() : ""),
+  { method, cache: "no-store", body: body === undefined ? undefined : JSON.stringify(body) })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2000); }
+
+/* ---------------- configuração ---------------- */
+let cfg = null, day = brtNow().getUTCDay(), dirty = false;
+const games = Array.from({ length: 7 }, () => []);   // [[ini,fim],...] em minutos
+
+function parseDay(s) {
+  const out = [];
+  String(s || "").replace(/(\d{1,2})[:h](\d{2})\s*(?:-|a)\s*(\d{1,2})[:h](\d{2})/g, (_, a, b, c, d) => {
+    const i = +a * 60 + +b, f = (+c * 60 + +d) % 1440;
+    if (i < 1440 && i !== f) out.push([i, f]);
+  });
+  return out.sort((x, y) => x[0] - y[0]);
+}
+const fmtDay = list => list.slice().sort((x, y) => x[0] - y[0]).map(([i, f]) => hm(i) + "-" + hm(f)).join(" ");
+
+function setDirty(v = true) { dirty = v; $("savebar").classList.toggle("on", v); }
+
+function fillForm(c) {
+  c = c || {};
+  $("ativo").checked = !!c.ativo;
+  $("zerar").checked = !!c.zerar;
+  const ini = c.ini || {}, fim = c.fim || {};
+  $("iN").value = ini.n ?? 1; $("iS").value = ini.s ?? 3; $("iP").value = ini.p ?? 1;
+  $("fN").value = fim.n ?? 3; $("fS").value = fim.s ?? 1; $("fP").value = fim.p ?? 0.7;
+  for (let d = 0; d < 7; d++) games[d] = parseDay(c["d" + d]);
+}
+function readForm() {
+  const num = (id, min, max) => Math.min(max, Math.max(min, Number($(id).value) || min));
+  const c = {
+    ativo: $("ativo").checked, zerar: $("zerar").checked,
+    ini: { n: Math.round(num("iN", 1, 10)), s: num("iS", 0.2, 15), p: num("iP", 0.2, 10) },
+    fim: { n: Math.round(num("fN", 1, 10)), s: num("fS", 0.2, 15), p: num("fP", 0.2, 10) },
+    atualizado: { ".sv": "timestamp" }
+  };
+  for (let d = 0; d < 7; d++) c["d" + d] = fmtDay(games[d]);
+  return c;
+}
+
+function renderDays() {
+  const box = $("days"); box.innerHTML = "";
+  for (const d of ORDEM) {
+    const b = document.createElement("button");
+    b.className = "chip" + (d === day ? " on" : "");
+    b.innerHTML = CURTO[d] + (games[d].length ? "<small>" + games[d].length + "</small>" : "");
+    b.onclick = () => { day = d; renderAll(); };
+    box.appendChild(b);
+  }
+}
+function renderGames() {
+  const box = $("games"); box.innerHTML = "";
+  const list = games[day];
+  if (!list.length) { box.innerHTML = '<div class="small">Nenhum jogo na ' + DIAS[day].toLowerCase() + '.</div>'; }
+  list.forEach(([i, f], k) => {
+    const el = document.createElement("div"); el.className = "game";
+    el.innerHTML = "<b>" + hm(i) + " – " + hm(f) + (f < i ? ' <span class="small">(termina no dia seguinte)</span>' : "") + "</b>";
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "Remover";
+    x.onclick = () => { games[day].splice(k, 1); setDirty(); renderAll(); };
+    el.appendChild(x); box.appendChild(el);
+  });
+  const last = list[list.length - 1];
+  if (last) { $("addIni").value = hm(last[1]); $("addFim").value = hm(last[1] + (last[1] - last[0] + 1440) % 1440); }
+}
+function events() {   // {chave: tipo} chave = dia*1440+min ; 1 início, 2 fim
+  const ev = {};
+  for (let d = 0; d < 7; d++) for (const [i, f] of games[d]) {
+    const a = d * 1440 + i, b = (f > i ? d : (d + 1) % 7) * 1440 + f;
+    ev[a] = (ev[a] || 0) | 1; ev[b] = (ev[b] || 0) | 2;
+  }
+  return ev;
+}
+function renderPreview() {
+  const ev = events(), keys = Object.keys(ev).map(Number).filter(k => Math.floor(k / 1440) === day).sort((a, b) => a - b);
+  $("ativoTxt").textContent = $("ativo").checked ? "Ligada: toca no início e no fim de cada jogo." : "Desligada: não toca em nenhum horário.";
+  if (!keys.length) { $("preview").innerHTML = ""; return; }
+  $("preview").innerHTML = "<b>" + DIAS[day] + ", a sirene toca às:</b><br>" + keys.map(k => {
+    const t = ev[k], cls = t === 3 ? "fi" : t === 1 ? "i" : "f", lbl = t === 3 ? "fim/início" : t === 1 ? "início" : "fim";
+    return hm(k % 1440) + '<span class="tag ' + cls + '">' + lbl + "</span>";
+  }).join(" &nbsp; ");
+}
+function renderAll() { renderDays(); renderGames(); renderPreview(); }
+
+function overlaps(list, i, f) {
+  const span = (a, b) => b > a ? [[a, b]] : [[a, 1440], [0, b]];
+  const A = span(i, f);
+  return list.some(([a, b]) => span(a, b).some(([x, y]) => A.some(([p, q]) => p < y && x < q)));
+}
+$("add").onclick = () => {
+  const i = toMin($("addIni").value), f = toMin($("addFim").value);
+  if (i === null || f === null || i === f) return toast("Horário inválido");
+  if (overlaps(games[day], i, f)) return toast("Esse horário encaixa em outro jogo");
+  games[day].push([i, f]); games[day].sort((x, y) => x[0] - y[0]);
+  setDirty(); renderAll();
+};
+$("limpar").onclick = () => { if (!games[day].length) return; if (!confirm("Remover todos os jogos de " + DIAS[day].toLowerCase() + "?")) return; games[day] = []; setDirty(); renderAll(); };
+
+let copySel = new Set();
+$("copiar").onclick = () => {
+  copySel = new Set(); const box = $("copyDays"); box.innerHTML = "";
+  for (const d of ORDEM) {
+    if (d === day) continue;
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = CURTO[d];
+    b.onclick = () => { copySel.has(d) ? copySel.delete(d) : copySel.add(d); b.classList.toggle("on"); };
+    box.appendChild(b);
+  }
+  $("copyBox").style.display = "block";
+};
+$("copyCancel").onclick = () => $("copyBox").style.display = "none";
+$("copyGo").onclick = () => {
+  if (!copySel.size) return toast("Escolha os dias");
+  for (const d of copySel) games[d] = games[day].map(g => g.slice());
+  $("copyBox").style.display = "none"; setDirty(); renderAll(); toast("Copiado para " + copySel.size + " dia(s)");
+};
+
+let gSel = new Set();
+(function () {
+  const box = $("gDays");
+  for (const d of ORDEM) {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = CURTO[d];
+    b.onclick = () => { gSel.has(d) ? gSel.delete(d) : gSel.add(d); b.classList.toggle("on"); };
+    box.appendChild(b);
+  }
+})();
+$("gGo").onclick = () => {
+  const a = toMin($("gIni").value), z0 = toMin($("gFim").value), dur = Math.round(Number($("gDur").value));
+  if (a === null || z0 === null || !(dur >= 10 && dur <= 240)) return toast("Confira os horários");
+  if (!gSel.size) return toast("Marque os dias");
+  const z = z0 <= a ? z0 + 1440 : z0, list = [];
+  for (let t = a; t + dur <= z; t += dur) list.push([t % 1440, (t + dur) % 1440]);
+  if (!list.length) return toast("Intervalo menor que um jogo");
+  if (!confirm("Substituir os horários de " + gSel.size + " dia(s) por " + list.length + " jogo(s) de " + dur + " min?")) return;
+  for (const d of gSel) games[d] = list.map(g => g.slice());
+  day = [...gSel][0]; setDirty(); renderAll(); toast("Grade montada. Confira e salve.");
+};
+
+["ativo", "zerar", "iN", "iS", "iP", "fN", "fS", "fP"].forEach(id => $(id).addEventListener("input", () => { setDirty(); renderPreview(); }));
+
+$("save").onclick = async () => {
+  $("save").disabled = true;
+  try {
+    await api("/sirene", "PUT", readForm());
+    await api("/esp/sinal", "PATCH", { rev: { ".sv": "timestamp" } });
+    setDirty(false); toast("Salvo. A placa recebe em poucos segundos.");
+  } catch (e) { toast("Erro ao salvar. Verifique a internet."); }
+  $("save").disabled = false;
+};
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------------- placa ---------------- */
+const OPS = { "a+": "+1 Azul", "a-": "−1 Azul", "b+": "+1 Verde", "b-": "−1 Verde", "reset": "Zerou o placar" };
+function ago(ms) {
+  const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 60) return "agora há pouco";
+  if (s < 3600) return "há " + Math.round(s / 60) + " min";
+  if (s < 86400) return "há " + Math.round(s / 3600) + " h";
+  return "há " + Math.round(s / 86400) + " dia(s)";
+}
+function hora(ms) { const d = new Date(ms - 3 * 3600e3); return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()); }
+function uptime(s) { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return (d ? d + "d " : "") + (d || h ? h + "h " : "") + m + "min"; }
+function sinal(r) { return r > -60 ? "ótimo" : r > -70 ? "bom" : r > -80 ? "fraco" : "muito fraco"; }
+let esp = {};
+async function loadEsp() {
+  try { esp = (await api("/esp")) || {}; } catch (e) { return; }
+  const s = esp.status || {}, online = s.on && Date.now() - s.on < 150000;
+  $("pill").className = "pill " + (online ? "ok" : "bad");
+  $("pilltxt").textContent = online ? "online" : (s.on ? "offline" : "nunca conectou");
+  let h = "";
+  if (!s.on) h = "<span>Situação</span><b>A placa ainda não se conectou. Configure o Wi-Fi dela pela rede “Placar-Milagre-…”.</b>";
+  else {
+    h += "<span>Visto</span><b>" + ago(s.on) + (online ? "" : " (" + hora(s.on) + ")") + "</b>";
+    h += "<span>Wi-Fi</span><b>" + (s.ssid || "-") + " · sinal " + sinal(s.rssi) + " (" + s.rssi + " dBm)</b>";
+    if (s.ult) h += "<span>Último botão</span><b>" + (OPS[s.ult] || s.ult) + " · " + ago(s.ultEm) + "</b>";
+    h += "<span>Gols enviados</span><b>" + (s.env || 0) + " desde que ligou" + (s.fila ? " · <span class='err'>" + s.fila + " na fila</span>" : "") + "</b>";
+    h += "<span>Sirene</span><b>" + (s.sir || "-") + "</b>";
+    if (!s.hora) h += "<span>Relógio</span><b class='err'>sem hora certa (a sirene não toca)</b>";
+    h += "<span>Ligada há</span><b>" + uptime(s.up || 0) + "</b>";
+    h += "<span>Firmware</span><b>" + (s.fw || "-") + " · IP " + (s.ip || "-") + "</b>";
+    if (s.erro) h += "<span>Aviso</span><b class='err'>" + String(s.erro).replace(/</g, "&lt;") + "</b>";
+  }
+  $("kv").innerHTML = h;
+  const w = $("accWarn");
+  if (s.on && (s.tok === "revogado" || s.tok === "sem token")) {
+    w.style.display = "block";
+    w.textContent = "A placa está sem permissão para alterar o placar (o acesso dela foi revogado ou expirou). Toque em “Gerar novo acesso da placa”.";
+  } else w.style.display = "none";
+}
+
+function token() {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const r = crypto.getRandomValues(new Uint32Array(24)); let s = "";
+  for (const n of r) s += abc[n % abc.length];
+  return s;
+}
+$("liberar").onclick = async () => {
+  if (!confirm("Gerar um novo acesso para a placa dos botões? Use se ela estiver sem permissão (link revogado).")) return;
+  const t = token(), ini = Date.now() - 60000, exp = ini + 10 * 365 * 86400e3;
+  try {
+    const old = esp.token;
+    await api("/tokens/" + t, "PUT", { ini, exp, nome: "Placa ESP32 · botoeiras", criado: { ".sv": "timestamp" } });
+    await api("/esp/token", "PUT", t);
+    await api("/esp/sinal", "PATCH", { rev: { ".sv": "timestamp" } });
+    if (old && old !== t) await api("/tokens/" + old, "DELETE").catch(() => {});
+    toast("Novo acesso enviado à placa"); loadEsp();
+  } catch (e) { toast("Erro. Verifique a internet."); }
+};
+document.querySelectorAll("[data-teste]").forEach(b => b.onclick = async () => {
+  try {
+    await api("/esp/sinal", "PATCH", { teste: { ".sv": "timestamp" }, tipo: b.dataset.teste });
+    $("testeInfo").textContent = "Comando enviado. A sirene toca em até 5 segundos se a placa estiver online.";
+  } catch (e) { toast("Erro. Verifique a internet."); }
+});
+$("reiniciar").onclick = async () => {
+  if (!confirm("Reiniciar a placa? Leva uns 10 segundos.")) return;
+  try { await api("/esp/sinal", "PATCH", { reiniciar: { ".sv": "timestamp" } }); toast("Comando enviado"); } catch (e) { toast("Erro. Verifique a internet."); }
+};
+
+(async function init() {
+  if (!/^[A-Za-z0-9]{16,}$/.test(KEY)) { $("denied").style.display = "block"; return; }
+  $("back").href = "admin.html" + (PQ ? "?" + PQ : "") + "#" + KEY;
+  try {
+    cfg = await api("/sirene");                  // chave errada -> 401 do Firebase
+  } catch (e) { $("denied").style.display = "block"; return; }
+  $("app").style.display = "block";
+  fillForm(cfg || { ativo: false });
+  renderAll();
+  loadEsp(); setInterval(loadEsp, 20000);
+})();
+</script>
+</body>
+</html>
