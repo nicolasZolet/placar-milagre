@@ -28,12 +28,14 @@
 <script>
 (function () {
   var DB = "https://postos-smart-default-rtdb.firebaseio.com";
-  var PATH = "/placares/milagre/placar/s.json";
+  var PLACAR = ((/[?&]p=([A-Za-z0-9_-]+)/.exec(location.search) || [])[1]) || "milagre";
+  var PATH = "/placares/" + PLACAR + "/placar/s.json";
+  var LS = PLACAR === "milagre" ? "placar_s" : "placar_s_" + PLACAR;
   var URL = DB + PATH;
   var showStatus = location.search.indexOf("status") >= 0;
 
   var state = { a: 0, b: 0 };
-  try { var saved = JSON.parse(localStorage.getItem("placar_s")); if (saved) state = saved; } catch (e) {}
+  try { var saved = JSON.parse(localStorage.getItem(LS)); if (saved) state = saved; } catch (e) {}
 
   /* --- ajuste do texto ao retângulo 256x128 (escala sem distorcer) --- */
   function fit(el, box, padX, padY) {
@@ -74,7 +76,7 @@
     if (!obj || typeof obj !== "object") return;
     if (obj.a !== undefined) state.a = obj.a;
     if (obj.b !== undefined) state.b = obj.b;
-    try { localStorage.setItem("placar_s", JSON.stringify({ a: state.a, b: state.b })); } catch (e) {}
+    try { localStorage.setItem(LS, JSON.stringify({ a: state.a, b: state.b })); } catch (e) {}
     render();
   }
 
