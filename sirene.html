@@ -81,7 +81,7 @@
       <div class="kv" id="kv"><span>Situação</span><b>carregando…</b></div>
       <div class="warn" id="accWarn" style="display:none"></div>
       <div class="btns">
-        <button class="btn" data-teste="ini">Testar sirene (início)</button>
+        <button class="btn" data-teste="ini">Testar sinalizador (início)</button>
         <button class="btn" data-teste="fim">Testar (fim)</button>
       </div>
       <div class="btns">
@@ -135,20 +135,13 @@
     </div>
 
     <div class="card">
-      <h2>Toque da sirene</h2>
-      <label class="lb" style="margin-top:0">Início do jogo</label>
-      <div class="pat">
-        <div><label>Toques</label><input type="number" id="iN" min="1" max="10" value="1"></div>
-        <div><label>Duração (s)</label><input type="number" id="iS" min="0.2" max="15" step="0.1" value="3"></div>
-        <div><label>Pausa (s)</label><input type="number" id="iP" min="0.2" max="10" step="0.1" value="1"></div>
+      <h2>Tempo do sinalizador</h2>
+      <p class="small" style="margin:-4px 0 4px">O sinalizador fica ligado direto por esse tempo (o som oscilante é dele).</p>
+      <div class="row">
+        <div><label class="lb">Início do jogo (s)</label><input type="number" id="iS" min="0.5" max="15" step="0.5" value="3"></div>
+        <div><label class="lb">Fim do jogo (s)</label><input type="number" id="fS" min="0.5" max="15" step="0.5" value="3"></div>
       </div>
-      <label class="lb">Fim do jogo</label>
-      <div class="pat">
-        <div><label>Toques</label><input type="number" id="fN" min="1" max="10" value="3"></div>
-        <div><label>Duração (s)</label><input type="number" id="fS" min="0.2" max="15" step="0.1" value="1"></div>
-        <div><label>Pausa (s)</label><input type="number" id="fP" min="0.2" max="10" step="0.1" value="0.7"></div>
-      </div>
-      <p class="small">Quando um jogo termina no mesmo horário em que o próximo começa, a sirene toca uma vez só (toque de fim).</p>
+      <p class="small">Quando um jogo termina no mesmo horário em que o próximo começa, o sinalizador toca uma vez só (tempo de fim).</p>
       <label class="switch" style="margin-top:14px"><input type="checkbox" id="zerar"><span class="t"></span><span>Zerar o placar no início de cada jogo</span></label>
     </div>
 
@@ -206,16 +199,16 @@ function fillForm(c) {
   $("ativo").checked = !!c.ativo;
   $("zerar").checked = !!c.zerar;
   const ini = c.ini || {}, fim = c.fim || {};
-  $("iN").value = ini.n ?? 1; $("iS").value = ini.s ?? 3; $("iP").value = ini.p ?? 1;
-  $("fN").value = fim.n ?? 3; $("fS").value = fim.s ?? 1; $("fP").value = fim.p ?? 0.7;
+  $("iS").value = ini.s ?? 3;
+  $("fS").value = fim.s ?? 3;
   for (let d = 0; d < 7; d++) games[d] = parseDay(c["d" + d]);
 }
 function readForm() {
   const num = (id, min, max) => Math.min(max, Math.max(min, Number($(id).value) || min));
   const c = {
     ativo: $("ativo").checked, zerar: $("zerar").checked,
-    ini: { n: Math.round(num("iN", 1, 10)), s: num("iS", 0.2, 15), p: num("iP", 0.2, 10) },
-    fim: { n: Math.round(num("fN", 1, 10)), s: num("fS", 0.2, 15), p: num("fP", 0.2, 10) },
+    ini: { n: 1, s: num("iS", 0.5, 15), p: 1 },        // um acionamento contínuo
+    fim: { n: 1, s: num("fS", 0.5, 15), p: 1 },
     atualizado: { ".sv": "timestamp" }
   };
   for (let d = 0; d < 7; d++) c["d" + d] = fmtDay(games[d]);
@@ -318,7 +311,7 @@ $("gGo").onclick = () => {
   day = [...gSel][0]; setDirty(); renderAll(); toast("Grade montada. Confira e salve.");
 };
 
-["ativo", "zerar", "iN", "iS", "iP", "fN", "fS", "fP"].forEach(id => $(id).addEventListener("input", () => { setDirty(); renderPreview(); }));
+["ativo", "zerar", "iS", "fS"].forEach(id => $(id).addEventListener("input", () => { setDirty(); renderPreview(); }));
 
 $("save").onclick = async () => {
   $("save").disabled = true;
