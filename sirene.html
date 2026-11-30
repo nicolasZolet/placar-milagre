@@ -25,6 +25,13 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { padding: 10px 13px; border-radius: 12px; border: 1px solid var(--line); background: #070b10; color: var(--txt); font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
   .chip.on { background: var(--blue); border-color: var(--blue); color: #000; }
+  .chips.dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .chips.dias .chip { padding: 12px 0; text-align: center; font-size: 14px; }
+  .chips.dias .chip small { margin-left: 2px; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .quick button { background: transparent; border: 1px solid var(--line); color: var(--mute); border-radius: 99px; padding: 6px 12px; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .quick button:hover { color: var(--txt); }
+  .gdays { display: block; font-family: Barlow, sans-serif; font-size: 13px; font-weight: 700; color: var(--mute); letter-spacing: 0; }
   .chip small { font-weight: 700; opacity: .7; margin-left: 4px; }
   .row { display: flex; gap: 10px; align-items: center; }
   .row > * { flex: 1; }
@@ -96,12 +103,18 @@
         <label class="switch"><input type="checkbox" id="ativo"><span class="t"></span></label></h2>
       <p class="small" style="margin:-4px 0 0" id="ativoTxt"></p>
 
-      <label class="lb">Dia</label>
-      <div class="chips" id="days"></div>
+      <label class="lb">Dias <span id="selInfo" style="text-transform:none;letter-spacing:0;font-weight:600"></span></label>
+      <div class="chips dias" id="days"></div>
+      <div class="quick">
+        <button data-q="1,2,3,4,5">Seg a Sex</button>
+        <button data-q="6,0">Sáb e Dom</button>
+        <button data-q="0,1,2,3,4,5,6">Todos</button>
+        <button data-q="">Nenhum</button>
+      </div>
 
       <div class="games" id="games"></div>
 
-      <label class="lb">Adicionar jogo</label>
+      <label class="lb">Adicionar jogo nos dias marcados</label>
       <div class="row">
         <input type="time" id="addIni" value="19:00">
         <span class="fix small">até</span>
@@ -110,12 +123,7 @@
       <div class="btns"><button class="btn pri" id="add">Adicionar jogo</button></div>
 
       <div class="btns">
-        <button class="btn" id="copiar">Copiar este dia para…</button>
-        <button class="btn" id="limpar">Limpar este dia</button>
-      </div>
-      <div id="copyBox" style="display:none;margin-top:10px">
-        <div class="chips" id="copyDays"></div>
-        <div class="btns"><button class="btn pri" id="copyGo">Copiar</button><button class="btn" id="copyCancel">Cancelar</button></div>
+        <button class="btn" id="limpar">Limpar dias marcados</button>
       </div>
 
       <div class="preview small" id="preview"></div>
@@ -123,14 +131,12 @@
 
     <div class="card">
       <h2>Montar grade rápida</h2>
-      <p class="small" style="margin:-4px 0 10px">Cria jogos seguidos no intervalo e substitui os horários dos dias marcados.</p>
+      <p class="small" style="margin:-4px 0 10px">Cria jogos seguidos no intervalo e substitui os horários dos <b id="gInfo">dias marcados</b> no quadro da sirene.</p>
       <div class="row">
         <div><label class="lb" style="margin-top:0">Das</label><input type="time" id="gIni" value="18:00"></div>
         <div><label class="lb" style="margin-top:0">Às</label><input type="time" id="gFim" value="23:00"></div>
         <div><label class="lb" style="margin-top:0">Jogo (min)</label><input type="number" id="gDur" value="60" min="10" max="240" step="5"></div>
       </div>
-      <label class="lb">Dias</label>
-      <div class="chips" id="gDays"></div>
       <div class="btns"><button class="btn pri" id="gGo">Montar grade</button></div>
     </div>
 
@@ -179,7 +185,10 @@ const api = (path, method = "GET", body) => fetch(BASE + path + ".json" + (metho
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2000); }
 
 /* ---------------- configuração ---------------- */
-let cfg = null, day = brtNow().getUTCDay(), dirty = false;
+let cfg = null, dirty = false;
+let sel = new Set([brtNow().getUTCDay()]);   // dias marcados (vários de uma vez)
+const selList = () => ORDEM.filter(d => sel.has(d));
+const selNome = () => { const l = selList(); if (l.length === 7) return "todos os dias"; if (l.join() === "1,2,3,4,5") return "segunda a sexta"; if (l.join() === "6,0") return "sábado e domingo"; return l.map(d => CURTO[d]).join(", "); };
 const games = Array.from({ length: 7 }, () => []);   // [[ini,fim],...] em minutos
 
 function parseDay(s) {
@@ -219,25 +228,43 @@ function renderDays() {
   const box = $("days"); box.innerHTML = "";
   for (const d of ORDEM) {
     const b = document.createElement("button");
-    b.className = "chip" + (d === day ? " on" : "");
+    b.className = "chip" + (sel.has(d) ? " on" : "");
     b.innerHTML = CURTO[d] + (games[d].length ? "<small>" + games[d].length + "</small>" : "");
-    b.onclick = () => { day = d; renderAll(); };
+    b.onclick = () => { sel.has(d) ? sel.delete(d) : sel.add(d); renderAll(); };
     box.appendChild(b);
   }
+  const n = sel.size;
+  $("selInfo").textContent = n ? "· " + n + " marcado" + (n > 1 ? "s" : "") : "· toque para marcar";
+  $("gInfo").textContent = n ? selNome() : "dias marcados";
+}
+function merged() {   // jogos dos dias marcados: [{i,f,dias:[...]}]
+  const m = new Map();
+  for (const d of selList()) for (const [i, f] of games[d]) {
+    const k = i + "-" + f;
+    if (!m.has(k)) m.set(k, { i, f, dias: [] });
+    m.get(k).dias.push(d);
+  }
+  return [...m.values()].sort((x, y) => x.i - y.i || x.f - y.f);
 }
 function renderGames() {
   const box = $("games"); box.innerHTML = "";
-  const list = games[day];
-  if (!list.length) { box.innerHTML = '<div class="small">Nenhum jogo na ' + DIAS[day].toLowerCase() + '.</div>'; }
-  list.forEach(([i, f], k) => {
+  if (!sel.size) { box.innerHTML = '<div class="small">Marque um ou mais dias acima.</div>'; return; }
+  const list = merged(), multi = sel.size > 1;
+  if (!list.length) box.innerHTML = '<div class="small">Nenhum jogo em ' + selNome() + '.</div>';
+  list.forEach(g => {
     const el = document.createElement("div"); el.className = "game";
-    el.innerHTML = "<b>" + hm(i) + " – " + hm(f) + (f < i ? ' <span class="small">(termina no dia seguinte)</span>' : "") + "</b>";
+    const todos = g.dias.length === sel.size;
+    el.innerHTML = "<b>" + hm(g.i) + " – " + hm(g.f) + (g.f < g.i ? ' <span class="small">(termina no dia seguinte)</span>' : "") +
+      (multi ? '<span class="gdays">' + (todos ? "em todos os marcados" : "só " + g.dias.map(d => CURTO[d]).join(", ")) + "</span>" : "") + "</b>";
     const x = document.createElement("button"); x.className = "x"; x.textContent = "Remover";
-    x.onclick = () => { games[day].splice(k, 1); setDirty(); renderAll(); };
+    x.onclick = () => {
+      for (const d of g.dias) games[d] = games[d].filter(([i, f]) => !(i === g.i && f === g.f));
+      setDirty(); renderAll();
+    };
     el.appendChild(x); box.appendChild(el);
   });
   const last = list[list.length - 1];
-  if (last) { $("addIni").value = hm(last[1]); $("addFim").value = hm(last[1] + (last[1] - last[0] + 1440) % 1440); }
+  if (last) { $("addIni").value = hm(last.f); $("addFim").value = hm(last.f + (last.f - last.i + 1440) % 1440); }
 }
 function events() {   // {chave: tipo} chave = dia*1440+min ; 1 início, 2 fim
   const ev = {};
@@ -248,67 +275,68 @@ function events() {   // {chave: tipo} chave = dia*1440+min ; 1 início, 2 fim
   return ev;
 }
 function renderPreview() {
-  const ev = events(), keys = Object.keys(ev).map(Number).filter(k => Math.floor(k / 1440) === day).sort((a, b) => a - b);
   $("ativoTxt").textContent = $("ativo").checked ? "Ligada: toca no início e no fim de cada jogo." : "Desligada: não toca em nenhum horário.";
-  if (!keys.length) { $("preview").innerHTML = ""; return; }
-  $("preview").innerHTML = "<b>" + DIAS[day] + ", a sirene toca às:</b><br>" + keys.map(k => {
-    const t = ev[k], cls = t === 3 ? "fi" : t === 1 ? "i" : "f", lbl = t === 3 ? "fim/início" : t === 1 ? "início" : "fim";
-    return hm(k % 1440) + '<span class="tag ' + cls + '">' + lbl + "</span>";
-  }).join(" &nbsp; ");
+  const ev = events(), lines = [];
+  for (const day of ORDEM) {   // semana inteira, para conferir tudo de uma vez
+    const keys = Object.keys(ev).map(Number).filter(k => Math.floor(k / 1440) === day).sort((a, b) => a - b);
+    if (!keys.length) continue;
+    lines.push('<div style="margin-top:6px' + (sel.has(day) ? "" : ";opacity:.55") + '"><b>' + CURTO[day] + ":</b> " + keys.map(k => {
+      const t = ev[k], cls = t === 3 ? "fi" : t === 1 ? "i" : "f", lbl = t === 3 ? "fim/início" : t === 1 ? "início" : "fim";
+      return hm(k % 1440) + '<span class="tag ' + cls + '">' + lbl + "</span>";
+    }).join(" &nbsp; ") + "</div>");
+  }
+  $("preview").innerHTML = lines.length ? "<b>A sirene toca na semana:</b>" + lines.join("") : "";
 }
 function renderAll() { renderDays(); renderGames(); renderPreview(); }
+
+document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
+  sel = new Set(b.dataset.q ? b.dataset.q.split(",").map(Number) : []); renderAll();
+});
 
 function overlaps(list, i, f) {
   const span = (a, b) => b > a ? [[a, b]] : [[a, 1440], [0, b]];
   const A = span(i, f);
   return list.some(([a, b]) => span(a, b).some(([x, y]) => A.some(([p, q]) => p < y && x < q)));
 }
+$("addIni").addEventListener("change", () => {   // mantém a duração ao mudar o início
+  const i = toMin($("addIni").value); if (i === null) return;
+  $("addFim").value = hm(i + (lastDur || 60));
+});
+let lastDur = 60;
 $("add").onclick = () => {
   const i = toMin($("addIni").value), f = toMin($("addFim").value);
+  if (!sel.size) return toast("Marque os dias primeiro");
   if (i === null || f === null || i === f) return toast("Horário inválido");
-  if (overlaps(games[day], i, f)) return toast("Esse horário encaixa em outro jogo");
-  games[day].push([i, f]); games[day].sort((x, y) => x[0] - y[0]);
+  const ok = [], conflito = [];
+  for (const d of selList()) {
+    if (games[d].some(([a, b]) => a === i && b === f)) continue;   // já existe
+    if (overlaps(games[d], i, f)) { conflito.push(CURTO[d]); continue; }
+    games[d].push([i, f]); games[d].sort((x, y) => x[0] - y[0]); ok.push(d);
+  }
+  lastDur = (f - i + 1440) % 1440;
+  if (ok.length) setDirty();
+  renderAll();
+  if (conflito.length) toast((ok.length ? "Adicionado. " : "") + "Choca com outro jogo em: " + conflito.join(", "));
+  else toast(ok.length ? "Adicionado em " + ok.length + " dia(s)" : "Esse jogo já existe");
+};
+$("limpar").onclick = () => {
+  const l = selList().filter(d => games[d].length);
+  if (!l.length) return;
+  if (!confirm("Remover todos os jogos de " + selNome() + "?")) return;
+  for (const d of l) games[d] = [];
   setDirty(); renderAll();
 };
-$("limpar").onclick = () => { if (!games[day].length) return; if (!confirm("Remover todos os jogos de " + DIAS[day].toLowerCase() + "?")) return; games[day] = []; setDirty(); renderAll(); };
 
-let copySel = new Set();
-$("copiar").onclick = () => {
-  copySel = new Set(); const box = $("copyDays"); box.innerHTML = "";
-  for (const d of ORDEM) {
-    if (d === day) continue;
-    const b = document.createElement("button"); b.className = "chip"; b.textContent = CURTO[d];
-    b.onclick = () => { copySel.has(d) ? copySel.delete(d) : copySel.add(d); b.classList.toggle("on"); };
-    box.appendChild(b);
-  }
-  $("copyBox").style.display = "block";
-};
-$("copyCancel").onclick = () => $("copyBox").style.display = "none";
-$("copyGo").onclick = () => {
-  if (!copySel.size) return toast("Escolha os dias");
-  for (const d of copySel) games[d] = games[day].map(g => g.slice());
-  $("copyBox").style.display = "none"; setDirty(); renderAll(); toast("Copiado para " + copySel.size + " dia(s)");
-};
-
-let gSel = new Set();
-(function () {
-  const box = $("gDays");
-  for (const d of ORDEM) {
-    const b = document.createElement("button"); b.className = "chip"; b.textContent = CURTO[d];
-    b.onclick = () => { gSel.has(d) ? gSel.delete(d) : gSel.add(d); b.classList.toggle("on"); };
-    box.appendChild(b);
-  }
-})();
 $("gGo").onclick = () => {
   const a = toMin($("gIni").value), z0 = toMin($("gFim").value), dur = Math.round(Number($("gDur").value));
   if (a === null || z0 === null || !(dur >= 10 && dur <= 240)) return toast("Confira os horários");
-  if (!gSel.size) return toast("Marque os dias");
+  if (!sel.size) return toast("Marque os dias no quadro da sirene");
   const z = z0 <= a ? z0 + 1440 : z0, list = [];
   for (let t = a; t + dur <= z; t += dur) list.push([t % 1440, (t + dur) % 1440]);
   if (!list.length) return toast("Intervalo menor que um jogo");
-  if (!confirm("Substituir os horários de " + gSel.size + " dia(s) por " + list.length + " jogo(s) de " + dur + " min?")) return;
-  for (const d of gSel) games[d] = list.map(g => g.slice());
-  day = [...gSel][0]; setDirty(); renderAll(); toast("Grade montada. Confira e salve.");
+  if (!confirm("Substituir os horários de " + selNome() + " por " + list.length + " jogo(s) de " + dur + " min?")) return;
+  for (const d of sel) games[d] = list.map(g => g.slice());
+  setDirty(); renderAll(); toast("Grade montada. Confira e salve.");
 };
 
 ["ativo", "zerar", "iS", "fS"].forEach(id => $(id).addEventListener("input", () => { setDirty(); renderPreview(); }));
