@@ -354,6 +354,7 @@ async function loadEsp() {
   else {
     h += "<span>Visto</span><b>" + ago(s.on) + (online ? "" : " (" + hora(s.on) + ")") + "</b>";
     h += "<span>Wi-Fi</span><b>" + (s.ssid || "-") + " · sinal " + sinal(s.rssi) + " (" + s.rssi + " dBm)</b>";
+    if (s.portal) h += "<span>Configuração</span><b style='color:var(--warn)'>rede “Placar-Milagre-…” aberta</b>";
     if (s.ult) h += "<span>Último botão</span><b>" + (OPS[s.ult] || s.ult) + " · " + ago(s.ultEm) + "</b>";
     h += "<span>Gols enviados</span><b>" + (s.env || 0) + " desde que ligou" + (s.fila ? " · <span class='err'>" + s.fila + " na fila</span>" : "") + "</b>";
     h += "<span>Sirene</span><b>" + (s.sir || "-") + "</b>";
