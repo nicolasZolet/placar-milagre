@@ -62,8 +62,6 @@
   .switch input:checked + .t::after { left: 25px; }
   .pat { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .pat label { font-size: 12px; color: var(--mute); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; display: block; margin-bottom: 4px; }
-  .preview { margin-top: 12px; font-size: 15px; line-height: 1.5; }
-  .preview b { color: var(--txt); }
   .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 99px; margin-left: 4px; text-transform: uppercase; }
   .tag.i { background: #0b3d1c; color: var(--green); } .tag.f { background: #2a1416; color: var(--bad); } .tag.fi { background: #3d300b; color: var(--warn); }
   .err { color: var(--bad); font-weight: 700; }
@@ -126,7 +124,6 @@
         <button class="btn" id="limpar">Limpar dias marcados</button>
       </div>
 
-      <div class="preview small" id="preview"></div>
     </div>
 
     <div class="card">
@@ -266,26 +263,8 @@ function renderGames() {
   const last = list[list.length - 1];
   if (last) { $("addIni").value = hm(last.f); $("addFim").value = hm(last.f + (last.f - last.i + 1440) % 1440); }
 }
-function events() {   // {chave: tipo} chave = dia*1440+min ; 1 início, 2 fim
-  const ev = {};
-  for (let d = 0; d < 7; d++) for (const [i, f] of games[d]) {
-    const a = d * 1440 + i, b = (f > i ? d : (d + 1) % 7) * 1440 + f;
-    ev[a] = (ev[a] || 0) | 1; ev[b] = (ev[b] || 0) | 2;
-  }
-  return ev;
-}
 function renderPreview() {
   $("ativoTxt").textContent = $("ativo").checked ? "Ligada: toca no início e no fim de cada jogo." : "Desligada: não toca em nenhum horário.";
-  const ev = events(), lines = [];
-  for (const day of ORDEM) {   // semana inteira, para conferir tudo de uma vez
-    const keys = Object.keys(ev).map(Number).filter(k => Math.floor(k / 1440) === day).sort((a, b) => a - b);
-    if (!keys.length) continue;
-    lines.push('<div style="margin-top:6px' + (sel.has(day) ? "" : ";opacity:.55") + '"><b>' + CURTO[day] + ":</b> " + keys.map(k => {
-      const t = ev[k], cls = t === 3 ? "fi" : t === 1 ? "i" : "f", lbl = t === 3 ? "fim/início" : t === 1 ? "início" : "fim";
-      return hm(k % 1440) + '<span class="tag ' + cls + '">' + lbl + "</span>";
-    }).join(" &nbsp; ") + "</div>");
-  }
-  $("preview").innerHTML = lines.length ? "<b>A sirene toca na semana:</b>" + lines.join("") : "";
 }
 function renderAll() { renderDays(); renderGames(); renderPreview(); }
 
